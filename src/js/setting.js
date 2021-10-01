@@ -106,6 +106,15 @@ class Setting {
                 this.player.template.danmakuOpacityBox.classList.add('dplayer-setting-danmaku-active');
             });
         }
+
+        this.oldURL = this.player.options.extraOptions.oldPlayerURL;
+        if (this.oldURL === '') {
+            this.player.container.classList.add('dplayer-no-oldplayer');
+        } else {
+            this.player.template.oldplayer.addEventListener('click', () => {
+                window.location = this.oldURL;
+            });
+        }
     }
 
     hide() {

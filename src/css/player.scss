@@ -84,6 +84,12 @@
         }
     }
 
+    &.dplayer-no-oldplayer {
+        .dplayer-setting-oldplayer {
+            display: none;
+        }
+    }
+
     &.dplayer-arrow {
         .dplayer-danmaku {
             font-size: 18px;
