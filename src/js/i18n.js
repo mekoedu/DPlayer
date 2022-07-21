@@ -59,6 +59,7 @@ const tranTxt = {
         Volume: '音量',
         Live: '直播',
         'Video info': '视频统计信息',
+        Server: '服务器',
     },
     'zh-tw': {
         'Danmaku is loading': '彈幕載入中',
@@ -99,6 +100,7 @@ const tranTxt = {
         Volume: '音量',
         Live: '直播',
         'Video info': '影片統計訊息',
+        Server: '伺服器',
     },
 };
 
