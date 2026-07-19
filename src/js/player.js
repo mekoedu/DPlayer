@@ -396,7 +396,9 @@ class DPlayer {
             }
 
             // fork: always use hls.js (removed the canPlayType -> 'normal' downgrade)
-            const src = this.quality.url; // 真实的视频 url, 用于切换清晰度时销毁实例
+            // fork: 守卫 this.quality —— 直播等无 quality 数组的场景 this.quality 为 undefined,
+            // 上游(c07900c)新增的 `this.quality.url` 会崩;回退到 video.src。
+            const src = this.quality ? this.quality.url : video.src; // 真实的视频 url, 用于切换清晰度时销毁实例
             switch (this.type) {
                 // https://github.com/video-dev/hls.js
                 case 'hls':
