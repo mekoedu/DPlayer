@@ -395,7 +395,23 @@ class DPlayer {
                 }
             }
 
-            // fork: always use hls.js (removed the canPlayType -> 'normal' downgrade)
+            // fork: 智能选择 hls.js vs 原生 HLS(替代早期无脑 always-hls)。
+            // - Chrome/Android/Edge 等 → hls.js(它们不原生支持 HLS; canPlayType 又可能误报 'maybe',
+            //   所以不能只靠 canPlayType 判断,否则会误走原生 —— 这正是当初改成 always-hls 的原因)。
+            // - Apple Safari/iOS(WebKit) → 原生 HLS:iOS 无 MSE、hls.js 不可用(isSupported=false);
+            //   macOS Safari 原生 HLS 也比 hls.js 稳。仅在"确属 Apple Safari"或"hls.js 不可用"且浏览器
+            //   原生支持 HLS 时才回退原生,从而不影响 Chrome/Android。
+            if (this.type === 'hls') {
+                const ua = window.navigator.userAgent;
+                const nativeHls = !!(video.canPlayType('application/vnd.apple.mpegURL') || video.canPlayType('application/x-mpegURL'));
+                const isAppleSafari =
+                    /iP(ad|hone|od)/.test(ua) || (/Safari/.test(ua) && /Version\//.test(ua) && !/(Chrome|Chromium|CriOS|FxiOS|Edg|Android|OPR|SamsungBrowser)/.test(ua));
+                const hlsUsable = !!(window.Hls && window.Hls.isSupported());
+                if (nativeHls && (isAppleSafari || !hlsUsable)) {
+                    this.type = 'normal'; // 走原生 <video> 播放 m3u8
+                }
+            }
+
             // fork: 守卫 this.quality —— 直播等无 quality 数组的场景 this.quality 为 undefined,
             // 上游(c07900c)新增的 `this.quality.url` 会崩;回退到 video.src。
             const src = this.quality ? this.quality.url : video.src; // 真实的视频 url, 用于切换清晰度时销毁实例
